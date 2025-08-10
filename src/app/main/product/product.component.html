@@ -1,0 +1,99 @@
+<style>
+.card {
+  height: 100%; /* Chiều cao cố định cho toàn bộ card */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-body {
+  flex: 1;
+  overflow: hidden; /* Ẩn nội dung tràn ra ngoài */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* Nội dung được căn chỉnh lên trên */
+}
+.card-title{
+  height: 50%;
+}
+.card-footer {
+  margin-top: auto; /* Đẩy footer xuống cuối thẻ */
+}
+</style>
+<div class="product-list">
+  <h2>Tất cả sản phẩm</h2>
+
+  <!-- Hiển thị thông báo lỗi nếu có -->
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Hiển thị sản phẩm nếu có, nếu không thì hiển thị thông báo -->
+  <div *ngIf="displayedProducts.length > 0; else noProducts" class="row">
+    <div class="col-md-3" *ngFor="let product of displayedProducts" style="margin-bottom: 20px;">
+      <div class="card mb-4">
+        <!-- Hiển thị 2 ảnh sản phẩm -->
+        <div class="product-images">
+          <img 
+            [src]="product.image1 || 'assets/default-image.jpg'" 
+            alt="Image 1 of {{ product.name }}"
+            class="product-image img-fluid mx-auto d-block" 
+            style="height: 250px; object-fit: contain;" />
+        </div>
+
+        <div class="card-body">
+          <h5 class="card-title">{{ product.name }}</h5>
+          <!-- Hiển thị giá sản phẩm -->
+          <p><strong>Giá: {{ product.price | currencyFormat }}</strong></p>
+
+          <!-- Hiển thị số lượng sản phẩm -->
+          <p><strong>Số lượng: {{ product.quantity }}</strong></p>
+
+          <!-- Hiển thị thông tin sản phẩm nổi bật -->
+          <!-- <p *ngIf="product.isHot" class="badge bg-danger" style="width: 40%;">Sản phẩm nổi bật</p> -->
+
+          <!-- Thêm nút xem chi tiết và thêm vào giỏ hàng -->
+          <div class="d-flex justify-content-between">
+            <button class="btn btn-primary" (click)="viewProductDetails(product.id)">Xem chi tiết</button>
+            <button class="btn btn-success bi bi-cart"(click)="addToCart(product.id)"> Thêm vào giỏ hàng</button> 
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phân trang -->
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <div>
+      Hiển thị từ {{ startDisplay }} đến {{ endDisplay }} trên tổng số {{ totalProducts }} sản phẩm nổi bật
+    </div>
+
+    <nav>
+      <ul class="pagination">
+        <!-- Nút "Trước" -->
+        <li class="page-item" [class.disabled]="currentPage === 1">
+          <button class="page-link" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">
+            Trước
+          </button>
+        </li>
+
+        <!-- Các số trang -->
+        <li class="page-item" *ngFor="let page of pages" [class.active]="page === currentPage">
+          <button class="page-link" (click)="changePage(page)">{{ page }}</button>
+        </li>
+
+        <!-- Nút "Sau" -->
+        <li class="page-item" [class.disabled]="currentPage === totalPages">
+          <button class="page-link" (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">
+            Sau
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Mẫu khi không có sản phẩm -->
+  <ng-template #noProducts>
+    <p>Không có sản phẩm nào để hiển thị.</p>
+  </ng-template>
+</div>
